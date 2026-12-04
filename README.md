@@ -239,6 +239,7 @@ python app.py                 # run from source
 | `web/` | Interface (HTML, CSS, JS), texts in four languages in `i18n.js` |
 | `unmuter/` | OdyCSUnmuter (Rust) with a vendored, slightly patched `source2-demo` |
 | `voicefinder.spec`, `build.ps1` | Packaging with PyInstaller |
+| `site/` | Landing page at [voicefinder.mamonaprojects.de](https://voicefinder.mamonaprojects.de) (Next.js static export) |
 
 </details>
 

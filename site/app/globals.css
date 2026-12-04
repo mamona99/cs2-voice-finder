@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+/* Tokens ported 1:1 from the desktop app (web/app.css): true black, glossy white, red as the only accent */
+@theme {
+  --color-ground: #000000;
+  --color-shell: #0a0a0b;
+  --color-core: #111112;
+  --color-raise: #1c1c1e;
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-line-2: rgb(255 255 255 / 0.14);
+  --color-text: #ffffff;
+  --color-text-2: #a8a8ad;
+  --color-text-3: #7d7d83;
+  --color-accent: #ff453a;
+  --color-accent-soft: rgb(255 69 58 / 0.13);
+  --color-accent-line: rgb(255 69 58 / 0.42);
+
+  --radius-shell: 22px;
+  --radius-core: 16px;
+  --radius-cell: 10px;
+  --radius-input: 12px;
+
+  --font-sans: var(--font-hubot), "Segoe UI Variable Text", system-ui, sans-serif;
+  --font-mono: var(--font-martian), "Cascadia Mono", Consolas, monospace;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --shadow-lift: 0 1px 2px rgb(0 0 0 / 0.35), 0 12px 32px -12px rgb(0 0 0 / 0.55);
+
+  --animate-caret: caret 1.05s steps(1) infinite;
+  @keyframes caret {
+    50% { opacity: 0; }
+  }
+}
+
+/* The app's double-framed surface: a shell with 6px padding around a core */
+@utility shell {
+  padding: 6px;
+  border-radius: var(--radius-shell);
+  background: var(--color-shell);
+  border: 1px solid var(--color-line);
+  box-shadow: var(--shadow-lift);
+}
+@utility core {
+  border-radius: var(--radius-core);
+  background: var(--color-core);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), inset 0 0 0 1px rgb(255 255 255 / 0.03);
+}
+/* Glossy white for the main action, like the app's primary button */
+@utility gloss {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f1f3 52%, #dcdce0 100%);
+  color: #000000;
+  box-shadow: inset 0 1px 0 #ffffff, inset 0 -1px 0 rgb(0 0 0 / 0.12), 0 8px 24px -12px rgb(255 255 255 / 0.32);
+}
+@utility gloss-hi {
+  background: linear-gradient(180deg, #ffffff 0%, #ffffff 60%, #eaeaee 100%);
+}
+/* Glossy red for the download button: the app's red, deepened toward the bottom so white text stays readable */
+@utility gloss-red {
+  background: linear-gradient(180deg, #ff5248 0%, #e0352b 55%, #c92b21 100%);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 -1px 0 rgb(0 0 0 / 0.18), 0 10px 28px -12px rgb(255 69 58 / 0.6);
+}
+@utility gloss-red-hi {
+  background: linear-gradient(180deg, #ff6157 0%, #e83b30 55%, #d03026 100%);
+}
+@utility mono {
+  font-family: var(--font-mono);
+  font-stretch: 87.5%;
+  font-variant-numeric: tabular-nums;
+}
+@utility wide {
+  font-stretch: 116%;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-ground);
+    scroll-behavior: smooth;
+  }
+  body {
+    background: var(--color-ground);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    caret-color: var(--color-text);
+  }
+  ::selection {
+    background: rgb(255 255 255 / 0.26);
+    color: var(--color-text);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-raise) transparent;
+  }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-raise);
+    border-radius: 99px;
+    border: 3px solid var(--color-ground);
+  }
+  :focus { outline: none; }
+  :focus-visible {
+    outline: 2px solid rgb(255 255 255 / 0.92);
+    outline-offset: 3px;
+  }
+  a {
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+}
