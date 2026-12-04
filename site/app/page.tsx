@@ -5,7 +5,8 @@ import { Icon } from "@/components/Icon";
 import { MaskBuilder } from "@/components/MaskBuilder";
 
 const REPO = "https://github.com/mamona99/cs2-voice-finder";
-const ZIP = `${REPO}/releases/download/v1.0.0/CS2-Voice-Finder-v1.0.0-windows-x64.zip`;
+// Fixed asset name since 1.0.1, so this always downloads the newest release
+const ZIP = `${REPO}/releases/latest/download/CS2-Voice-Finder-windows-x64.zip`;
 const RELEASE = `${REPO}/releases/latest`;
 
 function Download({ size = "lg" }: { size?: "lg" | "sm" }) {
@@ -446,7 +447,7 @@ export default function Home() {
             </div>
             <dl className="mono mt-8 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-[12.5px]">
               <dt className="text-text-3">Version</dt>
-              <dd className="text-text-2">1.0.0</dd>
+              <dd className="text-text-2">1.0.1</dd>
               <dt className="text-text-3">System</dt>
               <dd className="text-text-2">Windows 10 / 11, x64</dd>
               <dt className="text-text-3">Download</dt>

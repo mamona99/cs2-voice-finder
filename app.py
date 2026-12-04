@@ -310,7 +310,28 @@ def _bind(window):
         window.destroy()
 
 
+def _unblock_bundle() -> None:
+    """Remove the "downloaded from the internet" marker (Zone.Identifier stream) from the app's own DLLs.
+
+    Windows puts it on every file unpacked from a downloaded ZIP. The .NET Framework then refuses to
+    load pythonnet's Python.Runtime.dll and the WebView2 DLLs ("Failed to resolve
+    Python.Runtime.Loader.Initialize") and the window never opens. The user has already chosen to
+    start this exe, so only the bundled .dll files next to it are touched. Native .pyd/.exe loading
+    is not affected by the marker. A folder without write access (e.g. Program Files) is skipped silently.
+    """
+    if not getattr(sys, "frozen", False) or os.name != "nt":
+        return
+    for dirpath, _dirs, files in os.walk(ROOT):
+        for name in files:
+            if name.lower().endswith(".dll"):
+                try:
+                    os.remove(os.path.join(dirpath, name) + ":Zone.Identifier")
+                except OSError:
+                    pass  # no marker, or no write access
+
+
 def main():
+    _unblock_bundle()
     api = Api()
     window = webview.create_window(
         "CS2 Voice Finder",

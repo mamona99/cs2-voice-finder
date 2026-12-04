@@ -7,7 +7,7 @@ param([switch]$SkipRust)
 # as an error under "Stop". Their exit codes are checked instead, cmdlets get -ErrorAction Stop.
 $ErrorActionPreference = "Continue"
 Set-Location $PSScriptRoot
-$version = "1.0.0"
+$version = "1.0.1"
 
 if (-not $SkipRust) {
     # vendor\source2-demo (0.6.0 + footer patch) is created by the unmuter's own script
@@ -30,10 +30,11 @@ $app = "dist\CS2 Voice Finder"
 Copy-Item README.md, LICENSE, THIRD_PARTY_NOTICES.md $app -Force -ErrorAction Stop
 Copy-Item licenses $app -Recurse -Force -ErrorAction Stop
 
-$zip = "dist\CS2-Voice-Finder-v$version-windows-x64.zip"
+# Fixed asset name, so https://github.com/.../releases/latest/download/<name> always points to the newest version
+$zip = "dist\CS2-Voice-Finder-windows-x64.zip"
 if (Test-Path $zip) { Remove-Item $zip }
 Compress-Archive -Path $app -DestinationPath $zip -CompressionLevel Optimal -ErrorAction Stop
 $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
 "$hash  $(Split-Path $zip -Leaf)" | Set-Content "$zip.sha256" -Encoding ascii
-Write-Host "Built $zip"
+Write-Host "Built $zip (version $version)"
 Write-Host "SHA-256 $hash"

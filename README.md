@@ -149,6 +149,7 @@ The spectator numbers for `spec_player` are the slot + 1, which is how the team 
 | `game\csgo\cfg\vf_demo.cfg`, `vf_normal.cfg` | The demo keys and the way back. Your own configs (`autoexec.cfg` etc.) are never touched |
 | `%APPDATA%\CS2 Voice Finder\settings.json` | Settings, the list of recent demos, your demo keys |
 | `%APPDATA%\CS2 Voice Finder\*.log` | Small diagnostic logs (last few hundred lines) |
+| The app's own `.dll` files | Removes Windows' "downloaded from the internet" marker from them at start, so .NET can load them. Nothing else in the folder is changed |
 | Clipboard | Only when you click a copy button |
 
 Moving a demo into the CS2 folder happens only when you click *Move to CS2 folder*.
@@ -163,6 +164,15 @@ Moving a demo into the CS2 folder happens only when you click *Move to CS2 folde
 <br>
 
 The exe isn't code-signed (that costs money every year), so SmartScreen warns about it. Click **More info → Run anyway**. You can check the download against the `.sha256` file on the release page, or build it yourself from this source.
+
+</details>
+
+<details>
+<summary><b>"Failed to resolve Python.Runtime.Loader.Initialize" at start</b></summary>
+
+<br>
+
+Version 1.0.0 couldn't start when the ZIP was downloaded with a browser: Windows marks every unpacked file as "from the internet", and .NET then refuses to load the app's DLLs. **1.0.1 fixes this.** For 1.0.0, or if the app sits in a folder without write access (like `Program Files`): right-click the ZIP → *Properties* → tick *Unblock* → *OK*, then unpack it again.
 
 </details>
 
