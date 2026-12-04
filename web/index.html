@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CS2 Voice Finder</title>
+  <link rel="preload" href="fonts/hubot-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/martian-mono.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<!--
+THESIS: Ein Werkzeug mit einer Aufgabe, Demo rein, Gegner-Voice-Befehl raus. Statt einer Statistik-Seite zeigt es den Mechanismus selbst: die Slot-Leiste, deren leuchtende Bits sich zur Zahl im Befehl addieren.
+OWN-WORLD: echtes Schwarz (#000) mit neutralen Grautönen, glänzendes Weiß für Bedienung, Rot (#FF453A) als einzige Sonderfarbe für Gegner, Werte und Warnungen (vom Nutzer festgelegt 2026-12-04), doppelt gefasste Flächen (Schale + Kern), Hubot Sans breit für Kartennamen, Martian Mono nur für Befehl, Slots und Werte.
+STORY: Spieler zieht die Demo rein, sieht sofort den fertigen Befehl, versteht an der Slot-Leiste warum genau diese Zahl, kopiert mit einem Klick.
+FIRST VIEWPORT: Links die Ablagefläche über die volle Höhe, rechts der Verlauf; nach dem Auswerten oben Kartenname, darunter der Befehl mit Kopier-Button als Hauptaktion, darunter Slot-Leiste und Gegnerliste.
+FORM: Premium Dark (vom Nutzer festgelegt), Operate-Modus, kein Würfel-Seed (Richtung vom Nutzer gepinnt).
+TEXTE: alle sichtbaren Texte in i18n.js (de, en, ru, tr); hier nur data-i18n-Schlüssel mit deutschem Platzhalter.
+-->
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="wordmark"><span class="wordmark-pre">CS2</span> Voice Finder</div>
+    <div class="profile">
+      <button class="chip" id="profileBtn" type="button" aria-haspopup="dialog" aria-expanded="false">
+        <svg class="ico" aria-hidden="true"><use href="#i-user-circle"/></svg>
+        <span id="profileName" data-i18n="profile.empty">Name festlegen</span>
+        <svg class="ico ico-dim" aria-hidden="true"><use href="#i-gear-six"/></svg>
+      </button>
+      <div class="popover" id="settings" role="dialog" aria-label="Einstellungen" data-i18n-aria="settings.aria" hidden>
+        <form id="settingsForm" class="stack">
+          <div class="field">
+            <span class="field-label" id="langLabel" data-i18n="lang.label">Sprache</span>
+            <div class="seg" id="langSeg" role="radiogroup" aria-labelledby="langLabel">
+              <label class="seg-opt"><input type="radio" name="lang" value="de"><span lang="de">Deutsch</span></label>
+              <label class="seg-opt"><input type="radio" name="lang" value="en"><span lang="en">English</span></label>
+              <label class="seg-opt"><input type="radio" name="lang" value="ru"><span lang="ru">Русский</span></label>
+              <label class="seg-opt"><input type="radio" name="lang" value="tr"><span lang="tr">Türkçe</span></label>
+            </div>
+          </div>
+          <div class="field">
+            <label for="nameInput" data-i18n="name.label">Deine Namen im Match</label>
+            <input id="nameInput" name="name" autocomplete="off" spellcheck="false" placeholder="e.g. NightOwl, owl_cs" data-i18n-placeholder="name.placeholder">
+            <p class="help" data-i18n="name.help"></p>
+          </div>
+          <div class="field">
+            <label for="dirInput" data-i18n="dir.label">CS2-Ordner für Demos</label>
+            <div class="input-row">
+              <input id="dirInput" name="demo_dir" autocomplete="off" spellcheck="false">
+              <button type="button" class="btn-icon-only btn-boxed" id="dirPick" aria-label="Ordner auswählen" title="Ordner auswählen" data-i18n-aria="dir.pick" data-i18n-title="dir.pick"><svg class="ico" aria-hidden="true"><use href="#i-folder-open"/></svg></button>
+            </div>
+            <p class="help" id="dirHelp"></p>
+            <button type="button" class="btn-text btn-text-left" id="dirReset" data-i18n="dir.reset" hidden>Standard verwenden</button>
+          </div>
+          <div class="field">
+            <label class="switch">
+              <input type="checkbox" id="autoSteam" name="auto_steam">
+              <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+              <span data-i18n="steam.label">Steam-Konten auf diesem PC erkennen</span>
+            </label>
+            <p class="help" id="steamHelp"></p>
+          </div>
+          <div class="field">
+            <span class="field-label" data-i18n="keys.title">Demo keys</span>
+            <button type="button" class="btn-secondary btn-start" id="keysOpen" data-i18n="keys.open">Change demo keys</button>
+            <p class="help" data-i18n="keys.settings_help"></p>
+          </div>
+          <div class="row-end">
+            <button type="button" class="btn-ghost" id="settingsCancel" data-i18n="btn.cancel">Abbrechen</button>
+            <button type="submit" class="btn-solid" data-i18n="btn.save">Speichern</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <div class="body">
+    <main class="main" id="main" aria-live="polite"></main>
+
+    <aside class="recent" aria-labelledby="recentTitle">
+      <div class="recent-head">
+        <h2 id="recentTitle" data-i18n="recent.title">Zuletzt</h2>
+        <button type="button" class="btn-text" id="clearRecent" data-i18n="recent.clear" hidden>Leeren</button>
+      </div>
+      <ol class="recent-list" id="recentList"></ol>
+      <p class="recent-empty" id="recentEmpty" data-i18n="recent.empty"></p>
+    </aside>
+  </div>
+</div>
+
+<dialog class="keys-dialog" id="keysDlg" aria-labelledby="keysTitle">
+  <form id="keysForm" class="stack">
+    <div class="keys-head">
+      <h2 id="keysTitle" data-i18n="keys.title">Demo keys</h2>
+      <p class="help" data-i18n="keys.intro"></p>
+    </div>
+    <ul class="keys-list" id="keysList"></ul>
+    <div class="keys-nums">
+      <div class="field">
+        <label for="seekInput" data-i18n="keys.seek">Jump length (seconds)</label>
+        <input id="seekInput" type="number" min="1" max="120" step="1" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label for="startInput" data-i18n="keys.start">Start tick</label>
+        <input id="startInput" type="number" min="0" max="1000000" step="1" inputmode="numeric">
+        <p class="help" data-i18n="keys.start_help"></p>
+      </div>
+    </div>
+    <p class="help" id="keysStatus" role="status"></p>
+    <div class="row-between">
+      <button type="button" class="btn-text btn-text-left" id="keysReset" data-i18n="keys.reset">Defaults</button>
+      <div class="row-end">
+        <button type="button" class="btn-ghost" id="keysCancel" data-i18n="btn.cancel">Cancel</button>
+        <button type="submit" class="btn-solid" data-i18n="btn.save">Save</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<div class="drop-overlay" id="dropOverlay" aria-hidden="true">
+  <div class="drop-overlay-inner">
+    <svg class="ico ico-xl" aria-hidden="true"><use href="#i-tray-arrow-down"/></svg>
+    <p data-i18n="overlay">Loslassen zum Auswerten</p>
+  </div>
+</div>
+
+<div id="sprite" hidden></div>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

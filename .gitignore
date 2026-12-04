@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Build output (the ZIP goes to GitHub Releases, not into the repo)
+/build/
+/dist/
+/bin/
+
+# Rust
+/unmuter/target/
+/unmuter/.source2-demo-bootstrap/
+
+# Demos and local tool caches
+*.dem
+*.dem.zst
+*.dem.partial
+.impeccable/
+.claude/
+
+# OS
+Thumbs.db
+.DS_Store

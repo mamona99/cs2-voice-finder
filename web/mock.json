@@ -1,0 +1,336 @@
+{
+  "mirage513.dem": {
+    "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\mirage513.dem",
+    "file": "mirage513.dem",
+    "map": "de_mirage",
+    "server": "FACEIT.com register to play here",
+    "is_faceit": true,
+    "rounds": 20,
+    "me": {
+      "steamid": "76561198066746622",
+      "name": "tamarind",
+      "method": "steam"
+    },
+    "players": [
+      {
+        "steamid": "76561198103729825",
+        "name": "NightOwl",
+        "slots": [
+          0
+        ],
+        "slot": 0,
+        "value": 1,
+        "side": "mate",
+        "slot_changed": false,
+        "voice_share": 0.0832,
+        "voice_rel": 0.4022,
+        "has_voice": true
+      },
+      {
+        "steamid": "76561198080512361",
+        "name": "Kestrel",
+        "slots": [
+          1
+        ],
+        "slot": 1,
+        "value": 2,
+        "side": "opp",
+        "slot_changed": false,
+        "voice_share": 0.1219,
+        "voice_rel": 0.5891,
+        "has_voice": true
+      },
+      {
+        "steamid": "76561198113258040",
+        "name": "brisk",
+        "slots": [
+          2
+        ],
+        "slot": 2,
+        "value": 4,
+        "side": "opp",
+        "slot_changed": false,
+        "voice_share": 0.1918,
+        "voice_rel": 0.9271,
+        "has_voice": true
+      },
+      {
+        "steamid": "76561198147632674",
+        "name": "Halcyon",
+        "slots": [
+          3
+        ],
+        "slot": 3,
+        "value": 8,
+        "side": "opp",
+        "slot_changed": false,
+        "voice_share": 0.1223,
+        "voice_rel": 0.5914,
+        "has_voice": true
+      },
+      {
+        "steamid": "76561198066746622",
+        "name": "tamarind",
+        "slots": [
+          4
+        ],
+        "slot": 4,
+        "value": 16,
+        "side": "me",
+        "slot_changed": false,
+        "voice_share": 0.0416,
+        "voice_rel": 0.201,
+        "has_voice": true
+      },
+      {
+        "steamid": "76561198069987961",
+        "name": "Vexo",
+        "slots": [
+          5
+        ],
+        "slot": 5,
+        "value": 32,
+        "side": "opp",
+        "slot_changed": false,
+        "voice_share": 0.0677,
+        "voice_rel": 0.3274,
+        "has_voice": true
+      },
+      {
+        "steamid": "76561198132190593",
+        "name": "lumen_",
+        "slots": [
+          6
+        ],
+        "slot": 6,
+        "value": 64,
+        "side": "mate",
+        "slot_changed": false,
+        "voice_share": 0.0356,
+        "voice_rel": 0.172,
+        "has_voice": true
+      },
+      {
+        "steamid": "76561198072899648",
+        "name": "Quarry",
+        "slots": [
+          7
+        ],
+        "slot": 7,
+        "value": 128,
+        "side": "opp",
+        "slot_changed": false,
+        "voice_share": 0.2069,
+        "voice_rel": 1.0,
+        "has_voice": true
+      },
+      {
+        "steamid": "76561198109347663",
+        "name": "pinecone",
+        "slots": [
+          8
+        ],
+        "slot": 8,
+        "value": 256,
+        "side": "mate",
+        "slot_changed": false,
+        "voice_share": 0.0288,
+        "voice_rel": 0.1394,
+        "has_voice": true
+      },
+      {
+        "steamid": "76561198138486210",
+        "name": "Sable",
+        "slots": [
+          9
+        ],
+        "slot": 9,
+        "value": 512,
+        "side": "mate",
+        "slot_changed": false,
+        "voice_share": 0.1003,
+        "voice_rel": 0.4848,
+        "has_voice": true
+      }
+    ],
+    "opponents": {
+      "value": 174,
+      "value_h": 174,
+      "text": "tv_listen_voice_indices 174; tv_listen_voice_indices_h 174"
+    },
+    "own_team": {
+      "value": 849,
+      "value_h": 849,
+      "text": "tv_listen_voice_indices 849; tv_listen_voice_indices_h 849"
+    },
+    "has_voice": true,
+    "max_slot": 9
+  },
+  "dodo.dem": {
+    "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\dodo.dem",
+    "file": "dodo.dem",
+    "map": "de_cache",
+    "server": "FACEIT.com register to play here",
+    "is_faceit": true,
+    "rounds": 22,
+    "me": {
+      "steamid": "76561198065298310",
+      "name": "Juniper",
+      "method": "steam"
+    },
+    "players": [
+      {
+        "steamid": "76561198068050211",
+        "name": "drift",
+        "slots": [
+          0
+        ],
+        "slot": 0,
+        "value": 1,
+        "side": "mate",
+        "slot_changed": false,
+        "voice_share": 0.021,
+        "voice_rel": 0.0968,
+        "has_voice": true
+      },
+      {
+        "steamid": "76561198128372599",
+        "name": "Marlow",
+        "slots": [
+          1
+        ],
+        "slot": 1,
+        "value": 2,
+        "side": "mate",
+        "slot_changed": false,
+        "voice_share": 0.0203,
+        "voice_rel": 0.0933,
+        "has_voice": true
+      },
+      {
+        "steamid": "76561198089082030",
+        "name": "okapi",
+        "slots": [
+          2
+        ],
+        "slot": 2,
+        "value": 4,
+        "side": "opp",
+        "slot_changed": false,
+        "voice_share": 0.1777,
+        "voice_rel": 0.8191,
+        "has_voice": true
+      },
+      {
+        "steamid": "76561198065298310",
+        "name": "Juniper",
+        "slots": [
+          3
+        ],
+        "slot": 3,
+        "value": 8,
+        "side": "me",
+        "slot_changed": false,
+        "voice_share": 0.0802,
+        "voice_rel": 0.3696,
+        "has_voice": true
+      },
+      {
+        "steamid": "76561198071801370",
+        "name": "zeroth",
+        "slots": [
+          4
+        ],
+        "slot": 4,
+        "value": 16,
+        "side": "opp",
+        "slot_changed": false,
+        "voice_share": 0.022,
+        "voice_rel": 0.1016,
+        "has_voice": true
+      },
+      {
+        "steamid": "76561198118468666",
+        "name": "Corvid",
+        "slots": [
+          5
+        ],
+        "slot": 5,
+        "value": 32,
+        "side": "opp",
+        "slot_changed": false,
+        "voice_share": 0.217,
+        "voice_rel": 1.0,
+        "has_voice": true
+      },
+      {
+        "steamid": "76561198116391844",
+        "name": "Wren",
+        "slots": [
+          6
+        ],
+        "slot": 6,
+        "value": 64,
+        "side": "mate",
+        "slot_changed": false,
+        "voice_share": 0.1862,
+        "voice_rel": 0.8581,
+        "has_voice": true
+      },
+      {
+        "steamid": "76561198069641564",
+        "name": "basalt",
+        "slots": [
+          7
+        ],
+        "slot": 7,
+        "value": 128,
+        "side": "mate",
+        "slot_changed": false,
+        "voice_share": 0.1719,
+        "voice_rel": 0.7923,
+        "has_voice": true
+      },
+      {
+        "steamid": "76561198092566969",
+        "name": "Tundra",
+        "slots": [
+          8
+        ],
+        "slot": 8,
+        "value": 256,
+        "side": "opp",
+        "slot_changed": false,
+        "voice_share": 0.0619,
+        "voice_rel": 0.2853,
+        "has_voice": true
+      },
+      {
+        "steamid": "76561198072441022",
+        "name": "nimbus",
+        "slots": [
+          9
+        ],
+        "slot": 9,
+        "value": 512,
+        "side": "opp",
+        "slot_changed": false,
+        "voice_share": 0.0418,
+        "voice_rel": 0.1927,
+        "has_voice": true
+      }
+    ],
+    "opponents": {
+      "value": 820,
+      "value_h": 820,
+      "text": "tv_listen_voice_indices 820; tv_listen_voice_indices_h 820"
+    },
+    "own_team": {
+      "value": 203,
+      "value_h": 203,
+      "text": "tv_listen_voice_indices 203; tv_listen_voice_indices_h 203"
+    },
+    "has_voice": true,
+    "max_slot": 9
+  }
+}
