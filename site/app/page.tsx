@@ -218,6 +218,11 @@ export default function Home() {
             Voice Finder reads every round&apos;s teams from the demo, so a side switch at half time or a reconnect onto another slot
             doesn&apos;t throw it off.
           </p>
+          <p>
+            To know who the opponents are, it first finds you: it matches the Steam accounts that signed in on your PC against the
+            players in the demo. Nothing to enter. The name it shows comes from the demo, your FACEIT nickname on FACEIT, your
+            Steam name in Premier.
+          </p>
         </CommandSection>
 
         <CommandSection
@@ -447,7 +452,7 @@ export default function Home() {
             </div>
             <dl className="mono mt-8 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-[12.5px]">
               <dt className="text-text-3">Version</dt>
-              <dd className="text-text-2">1.0.1</dd>
+              <dd className="text-text-2">1.0.2</dd>
               <dt className="text-text-3">System</dt>
               <dd className="text-text-2">Windows 10 / 11, x64</dd>
               <dt className="text-text-3">Download</dt>
@@ -458,6 +463,10 @@ export default function Home() {
             <p className="mt-6 max-w-[46ch] text-[13.5px] leading-relaxed text-text-3">
               The exe isn&apos;t code-signed, so Windows may warn the first time: <span className="text-text-2">More info → Run anyway</span>.
               The release page lists its SHA-256 if you want to check the file.
+            </p>
+            <p className="mt-3 max-w-[46ch] text-[13.5px] leading-relaxed text-text-3">
+              No setup: drop your first demo in. Until then the top right says{" "}
+              <span className="text-text-2">Not detected yet</span>, after that it shows your name.
             </p>
           </div>
           <div className="lg:col-span-7">

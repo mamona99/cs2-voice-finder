@@ -6,7 +6,7 @@
   const L = {
     de: {
       "settings.aria": "Einstellungen",
-      "profile.empty": "Name festlegen",
+      "profile.empty": "Noch nicht erkannt",
       "lang.label": "Sprache",
       "name.label": "Deine Namen im Match",
       "name.placeholder": "z. B. NightOwl, owl_cs",
@@ -207,7 +207,7 @@
 
     en: {
       "settings.aria": "Settings",
-      "profile.empty": "Set your name",
+      "profile.empty": "Not detected yet",
       "lang.label": "Language",
       "name.label": "Your names in matches",
       "name.placeholder": "e.g. NightOwl, owl_cs",
@@ -425,7 +425,7 @@
 
     ru: {
       "settings.aria": "Настройки",
-      "profile.empty": "Указать имя",
+      "profile.empty": "Ещё не определено",
       "lang.label": "Язык",
       "name.label": "Твои ники в матчах",
       "name.placeholder": "например, NightOwl, owl_cs",
@@ -614,7 +614,7 @@
 
     tr: {
       "settings.aria": "Ayarlar",
-      "profile.empty": "Adını belirle",
+      "profile.empty": "Henüz tanınmadı",
       "lang.label": "Dil",
       "name.label": "Maçlardaki adların",
       "name.placeholder": "ör. NightOwl, owl_cs",

@@ -7,7 +7,7 @@ param([switch]$SkipRust)
 # as an error under "Stop". Their exit codes are checked instead, cmdlets get -ErrorAction Stop.
 $ErrorActionPreference = "Continue"
 Set-Location $PSScriptRoot
-$version = "1.0.1"
+$version = "1.0.2"
 
 if (-not $SkipRust) {
     # vendor\source2-demo (0.6.0 + footer patch) is created by the unmuter's own script

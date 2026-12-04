@@ -49,13 +49,21 @@ plus demo keys to jump around and cycle through each team.
 ## Quick start
 
 1. **Download** the ZIP from [Releases](https://github.com/mamona99/cs2-voice-finder/releases/latest), unpack it anywhere and start `CS2 Voice Finder.exe`.
-2. **Drop a demo** into the window, or click **Analyze latest download** for the newest demo in your Downloads folder.
+2. **Drop a demo** into the window, or click **Analyze latest download** for the newest demo in your Downloads folder. You don't have to enter your name first: until the first demo the top right says *Not detected yet*, then it shows your name from that demo.
 3. Click **Copy all**.
 4. In CS2, open the console, paste, press <kbd>Enter</kbd>. The demo starts with opponent voice on and the demo keys loaded.
 5. **Before you play again**, type `exec vf_normal` in the console.
 
 > [!TIP]
-> The voice command stays active for the whole match, also after the side switch. The app recognizes you through the Steam accounts on your PC. If it can't, it asks once which player you are and remembers it.
+> The voice command stays active for the whole match, also after the side switch.
+
+### How it knows which player you are
+
+1. It looks at which Steam accounts have signed in on this PC (only the folder names under `Steam\userdata`).
+2. It compares them with the players in the demo. Only one of your accounts played that match, so that player is you, even with several accounts on the PC.
+3. The name shown is the one from the demo: your **FACEIT nickname** in FACEIT demos, your **Steam name** in Premier and Competitive demos. Your Steam login name is never read.
+
+If two accounts from this PC played the same match, or Steam isn't found, it asks once which player you are and remembers it. Entering your in-game names in Settings is only a fallback.
 
 ## Demo keys
 
