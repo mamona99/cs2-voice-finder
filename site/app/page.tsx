@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Console } from "@/components/Console";
 import { Icon } from "@/components/Icon";
 import { MaskBuilder } from "@/components/MaskBuilder";
+import { ShortVideo } from "@/components/ShortVideo";
 
 const REPO = "https://github.com/mamona99/cs2-voice-finder";
 // Fixed asset name since 1.0.1, so this always downloads the newest release
@@ -470,15 +471,8 @@ export default function Home() {
             </p>
           </div>
           <div className="lg:col-span-7">
-            <div className="shell">
-              <Image
-                src="/app-result.png"
-                alt="The Voice Finder window with the command for a Mirage demo, the team slots and the Copy all button"
-                width={2080}
-                height={1440}
-                className="block h-auto w-full rounded-core"
-                sizes="(min-width: 1024px) 680px, 100vw"
-              />
+            <div className="shell mx-auto w-full max-w-[340px]">
+              <ShortVideo />
             </div>
           </div>
         </section>

@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CS2 Voice Finder, 9:16 short</title>
+<!--
+  Vertical promo (1080x1920, about 79 s): hook, demo clip 1, steps 1-3, demo clip 2, facts, end card.
+  Every frame is a pure function of time: render(t) sets all styles (and seeks the clip videos),
+  so render.py can step through it frame by frame. Opened without ?render it plays in a loop for previewing.
+  Look and tokens follow the app and site/app/globals.css: true black, glossy white, red as the only accent.
+-->
+<style>
+@font-face { font-family: "Hubot Sans"; src: url("../site/app/fonts/hubot-sans.woff2") format("woff2"); font-weight: 200 900; font-stretch: 75% 125%; }
+@font-face { font-family: "Martian Mono"; src: url("../site/app/fonts/martian-mono.woff2") format("woff2"); font-weight: 100 800; font-stretch: 75% 112.5%; }
+:root {
+  --shell: #0a0a0b; --core: #111112; --raise: #1c1c1e;
+  --line: rgb(255 255 255 / 0.08); --line-2: rgb(255 255 255 / 0.14);
+  --text: #fff; --text-2: #a8a8ad; --text-3: #7d7d83;
+  --accent: #ff453a; --accent-soft: rgb(255 69 58 / 0.13); --accent-line: rgb(255 69 58 / 0.42);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+body { position: relative; color: var(--text); font-family: "Hubot Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.bg { position: absolute; inset: 0; background: radial-gradient(1300px 1000px at 50% -12%, rgb(255 255 255 / 0.065), transparent 62%); }
+.mono { font-family: "Martian Mono", monospace; font-stretch: 87.5%; font-variant-numeric: tabular-nums; }
+.wide { font-stretch: 116%; }
+.t2 { color: var(--text-2); } .t3 { color: var(--text-3); } .red { color: var(--accent); }
+.abs { position: absolute; }
+.scene { position: absolute; inset: 0; opacity: 0; visibility: hidden; }
+.shell { padding: 6px; border-radius: 30px; background: var(--shell); border: 1px solid var(--line); box-shadow: 0 2px 4px rgb(0 0 0 / 0.35), 0 30px 70px -28px rgb(0 0 0 / 0.6); }
+.core { position: relative; overflow: hidden; border-radius: 24px; background: var(--core); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), inset 0 0 0 1px rgb(255 255 255 / 0.03); }
+.panel { position: absolute; left: 100px; width: 880px; }
+.head { position: absolute; left: 100px; width: 880px; top: 420px; }
+.head .lbl { font-size: 28px; letter-spacing: 0.08em; color: var(--accent); }
+.head h2 { margin-top: 20px; font-size: 86px; line-height: 1; font-weight: 700; letter-spacing: -0.03em; font-stretch: 116%; }
+.w { display: inline-block; }
+
+/* brand bar */
+#brand { top: 236px; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 18px; }
+#brand img { width: 56px; height: 56px; border-radius: 14px; }
+#brand span { font-size: 38px; font-weight: 700; font-stretch: 118%; letter-spacing: -0.01em; }
+
+/* app window (step 1) */
+.bar { height: 100px; display: flex; align-items: center; justify-content: space-between; padding: 0 32px; border-bottom: 1px solid var(--line); }
+.wm { font-size: 30px; font-weight: 700; font-stretch: 118%; letter-spacing: -0.01em; }
+.chip { position: relative; display: inline-flex; align-items: center; gap: 12px; height: 60px; padding: 0 24px 0 20px; border-radius: 99px; border: 1px solid var(--line-2); background: rgb(255 255 255 / 0.04); font-size: 25px; }
+.chip .ring { width: 24px; height: 24px; border-radius: 99px; border: 2.5px solid currentColor; opacity: 0.8; }
+.chip .swap { display: grid; }
+.chip .swap > span { grid-area: 1 / 1; white-space: nowrap; }
+.dz { position: absolute; left: 34px; right: 34px; top: 134px; bottom: 34px; border-radius: 22px; border: 3px dashed var(--line-2); }
+.hover { position: absolute; inset: -3px; border-radius: 22px; border: 3px solid rgb(255 255 255 / 0.85); background: rgb(255 255 255 / 0.045); display: grid; place-items: center; font-size: 40px; font-weight: 650; opacity: 0; }
+.st { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; text-align: center; opacity: 0; }
+.st .big { font-size: 50px; font-weight: 650; letter-spacing: -0.01em; }
+.st .sub { font-size: 27px; color: var(--text-3); }
+.pb { width: 560px; height: 10px; border-radius: 99px; background: var(--raise); overflow: hidden; }
+.pb i { display: block; height: 100%; width: 0; background: #fff; border-radius: 99px; }
+.res { align-items: flex-start; text-align: left; padding: 0 56px; gap: 0; }
+.found { display: flex; align-items: center; gap: 22px; margin-top: 40px; }
+.badge { width: 64px; height: 64px; border-radius: 99px; display: grid; place-items: center; background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent-line); color: var(--accent); }
+.file { left: 0; top: 0; display: flex; align-items: center; gap: 20px; height: 104px; padding: 0 32px 0 26px; border-radius: 20px; background: var(--raise); box-shadow: inset 0 0 0 1px var(--line-2), 0 34px 70px -22px rgb(0 0 0 / 0.85); white-space: nowrap; }
+.file .cursor { position: absolute; right: -34px; bottom: -46px; width: 46px; }
+
+/* slots (step 2) */
+.grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 28px; }
+.cell { position: relative; height: 176px; border-radius: 15px; padding: 18px 16px; display: flex; flex-direction: column; gap: 12px; background: rgb(255 255 255 / 0.02); box-shadow: inset 0 0 0 1px var(--line); }
+.cell .lit { position: absolute; inset: 0; border-radius: 15px; background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent-line); opacity: 0; }
+.cell > span { position: relative; }
+.cell .sl { font-size: 21px; }
+.cell .val { font-size: 40px; }
+.cell .nm { font-size: 24px; font-weight: 600; }
+.legend { display: flex; gap: 26px; font-size: 22px; color: var(--text-3); }
+.legend i { display: inline-block; width: 18px; height: 18px; border-radius: 5px; margin-right: 10px; vertical-align: -2px; }
+.divider { height: 1px; background: var(--line); margin: 36px 0 26px; }
+
+/* console (step 3) */
+kbd { display: inline-block; font-family: "Martian Mono", monospace; font-stretch: 87.5%; font-size: 21px; padding: 9px 15px; border-radius: 10px; border: 1px solid var(--line-2); color: var(--text-2); background: rgb(255 255 255 / 0.04); margin-left: 8px; }
+.out { padding: 28px 32px 12px; font-size: 26px; line-height: 1.8; min-height: 226px; }
+.out p { opacity: 0; padding-left: 2ch; text-indent: -2ch; }
+.inrow { display: flex; align-items: center; gap: 16px; padding: 20px; border-top: 1px solid var(--line); }
+.input { position: relative; flex: 1; min-height: 150px; padding: 20px 22px; border-radius: 16px; background: rgb(28 28 30 / 0.7); box-shadow: inset 0 0 0 1px var(--line); font-size: 23px; line-height: 1.5; word-break: break-all; }
+.caret { display: inline-block; width: 12px; height: 1.15em; vertical-align: -0.2em; background: rgb(255 255 255 / 0.85); margin-left: 2px; }
+.submit { flex: none; height: 76px; padding: 0 30px; display: flex; align-items: center; border-radius: 99px; font-size: 25px; font-weight: 650; border: 1px solid var(--line-2); background: rgb(255 255 255 / 0.04); color: var(--text-2); }
+.vrow { display: flex; align-items: center; height: 50px; }
+.vrow .vn { width: 210px; font-size: 27px; font-weight: 600; }
+.bars { display: flex; align-items: center; gap: 6px; height: 46px; }
+.bars i { display: block; width: 10px; border-radius: 99px; }
+
+/* game clips */
+.clipbox { position: absolute; left: 40px; width: 1000px; top: 690px; }
+.clipbox video { display: block; width: 988px; height: 620px; border-radius: 24px; background: var(--core); object-fit: cover; }
+.rinfo { position: absolute; left: 48px; width: 984px; top: 1352px; display: flex; justify-content: space-between; align-items: center; }
+.badge2 { display: inline-flex; align-items: center; gap: 14px; height: 66px; padding: 0 28px 0 22px; border-radius: 99px; color: var(--accent); font-size: 28px; font-weight: 650; background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent-line); }
+
+/* end card */
+.pill { display: inline-flex; align-items: center; gap: 26px; height: 128px; padding: 0 20px 0 52px; border-radius: 99px; font-size: 42px; font-weight: 650; white-space: nowrap; color: #fff;
+  background: linear-gradient(180deg, #ff5248 0%, #e0352b 55%, #c92b21 100%);
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.35), inset 0 -2px 0 rgb(0 0 0 / 0.18), 0 26px 60px -22px rgb(0 0 0 / 0.75); }
+.pill .bubble { width: 88px; height: 88px; border-radius: 99px; display: grid; place-items: center; background: rgb(0 0 0 / 0.15); }
+</style>
+</head>
+<body>
+<div class="bg"></div>
+
+<div id="brand" class="abs">
+  <img src="../site/public/icon.png" alt="">
+  <span><span class="t3" style="font-weight: 600">CS2</span> Voice Finder</span>
+</div>
+
+<!-- A: hook -->
+<section id="A" class="scene">
+  <h1 class="abs wide" style="left: 100px; top: 680px; width: 900px; font-size: 140px; line-height: 0.98; font-weight: 700; letter-spacing: -0.035em">
+    <span class="w">Hear</span> <span class="w">what</span><br><span class="w">the</span> <span class="w red">other</span><br><span class="w red">team</span> <span class="w">said.</span>
+  </h1>
+  <p id="Asub" class="abs t2" style="left: 100px; top: 1160px; width: 820px; font-size: 44px; line-height: 1.35">Opponent voice chat in your CS2 demos. One console line.</p>
+</section>
+
+<!-- B: drop your demo -->
+<section id="B" class="scene">
+  <div class="head"><p class="lbl mono">STEP 1 / 3</p><h2>Drop your demo</h2></div>
+  <div class="panel shell" style="top: 660px">
+    <div class="core" style="height: 700px">
+      <div class="bar">
+        <span class="wm"><span class="t3" style="font-weight: 600">CS2</span> Voice Finder</span>
+        <span class="chip"><span class="ring" id="Bring"></span><span class="swap"><span id="BchipA" class="t2">Not detected yet</span><span id="BchipB" style="opacity: 0">tamarind</span></span></span>
+      </div>
+      <div class="dz" id="Bdz">
+        <div class="st" id="Bs1">
+          <svg width="76" height="76" viewBox="0 0 256 256" fill="currentColor" class="t3"><path d="M208,34H48A14,14,0,0,0,34,48V208a14,14,0,0,0,14,14H208a14,14,0,0,0,14-14V48A14,14,0,0,0,208,34ZM48,46H208a2,2,0,0,1,2,2V154H179.31a13.94,13.94,0,0,0-9.9,4.1L150.1,177.41a2,2,0,0,1-1.41.59H107.31a2,2,0,0,1-1.41-.58L86.590,158.1a13.94,13.94,0,0,0-9.9-4.1H46V48A2,2,0,0,1,48,46ZM208,210H48a2,2,0,0,1-2-2V166H76.69a2,2,0,0,1,1.41.58L97.41,185.9a13.94,13.94,0,0,0,9.9,4.1h41.38a13.940,13.94,0,0,0,9.9-4.1l19.31-19.31a2,2,0,0,1,1.41-.59H210v42A2,2,0,0,1,208,210ZM91.76,124.24a6,6,0,0,1,8.48-8.48L122,137.51V72a6,6,0,0,1,12,0v65.51l21.76-21.75a6,6,0,0,1,8.48,8.48l-32,32a6,6,0,0,1-8.48,0Z"/></svg>
+          <p class="big">Drop a demo here</p>
+          <p class="sub">The .dem.zst straight from your downloads</p>
+        </div>
+        <div class="st" id="Bs2">
+          <p class="big">Reading demo</p>
+          <div class="pb"><i id="Bpb"></i></div>
+          <p class="sub mono">mirage_0312.dem</p>
+        </div>
+        <div class="st res" id="Bs3">
+          <p class="mono t3" style="font-size: 25px">de_mirage · 24 rounds · FACEIT</p>
+          <p class="wide" style="font-size: 128px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.05; margin-top: 14px">Mirage</p>
+          <div class="found">
+            <span class="badge"><svg width="34" height="34" viewBox="0 0 256 256" fill="currentColor"><path d="M228.24,76.24l-128,128a6,6,0,0,1-8.480,0l-56-56a6,6,0,0,1,8.48-8.48L96,191.51,219.76,67.76a6,6,0,0,1,8.48,8.48Z"/></svg></span>
+            <div>
+              <p style="font-size: 36px; font-weight: 650">Found you: tamarind</p>
+              <p class="t3" style="font-size: 26px; margin-top: 6px">recognized by your Steam account</p>
+            </div>
+          </div>
+        </div>
+        <div class="hover" id="Bhov">Drop to analyze</div>
+      </div>
+    </div>
+  </div>
+  <div class="abs file" id="Bfile">
+    <svg width="46" height="46" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="14" stroke-linejoin="round" class="t2"><path d="M152 32H64a8 8 0 0 0-8 8v176a8 8 0 0 0 8 8h128a8 8 0 0 0 8-8V80Z"/><path d="M152 32v48h48"/></svg>
+    <span class="mono" style="font-size: 27px">1-0a1b2c3d-…-1-1.dem.zst</span>
+    <svg class="cursor" viewBox="0 0 30 44"><path d="M2 2 L2 36 L10.5 28.5 L16 41 L22 38.5 L16.5 26 L27 26 Z" fill="#fff" stroke="#000" stroke-width="2.5" stroke-linejoin="round"/></svg>
+  </div>
+</section>
+
+<!-- C: it finds the other team -->
+<section id="C" class="scene">
+  <div class="head"><p class="lbl mono">STEP 2 / 3</p><h2>It finds the<br>other team</h2></div>
+  <div class="panel shell" style="top: 744px">
+    <div class="core" style="padding: 38px 40px 40px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <p class="t2" style="font-size: 27px; font-weight: 600">Server slots in this match</p>
+        <p class="legend"><span><i style="box-shadow: inset 0 0 0 2px var(--line-2)"></i>You</span><span><i style="background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent-line)"></i>Them</span></p>
+      </div>
+      <div class="grid" id="Cgrid"></div>
+      <div class="divider"></div>
+      <div style="display: flex; justify-content: space-between; align-items: center; height: 110px">
+        <p class="mono t3" style="font-size: 27px" id="Csum"></p>
+        <p class="mono red" style="font-size: 100px; font-weight: 600; line-height: 1" id="Cval">0</p>
+      </div>
+      <p class="mono" style="font-size: 29px; margin-top: 20px" id="Ccmd">tv_listen_voice_indices <span class="red" style="font-weight: 600">451</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- D: paste one line -->
+<section id="D" class="scene">
+  <div class="head"><p class="lbl mono">STEP 3 / 3</p><h2>Paste one line</h2></div>
+  <div class="panel shell" style="top: 640px">
+    <div class="core">
+      <div class="bar">
+        <span class="t2" style="font-size: 27px; font-weight: 600">CS2 console</span>
+        <span><kbd id="kC">Ctrl</kbd><kbd id="kV">V</kbd><kbd id="kE">Enter</kbd></span>
+      </div>
+      <div class="out mono">
+        <p><span class="t3">] </span>exec vf_demo</p>
+        <p><span class="t3">] </span>tv_listen_voice_indices <span class="red" style="font-weight: 600">451</span>; tv_listen_voice_indices_h <span class="red" style="font-weight: 600">451</span></p>
+        <p><span class="t3">] </span>playdemo mirage_0312_OdyCSunmuted start=<span class="red" style="font-weight: 600">500</span></p>
+      </div>
+      <div class="inrow">
+        <div class="input mono"><span id="Dtext">exec vf_demo; tv_listen_voice_indices 451; tv_listen_voice_indices_h 451; playdemo mirage_0312_OdyCSunmuted start=500</span><i class="caret" id="Dcaret"></i></div>
+        <span class="submit" id="Dsub">Submit</span>
+      </div>
+    </div>
+  </div>
+  <div class="panel shell" id="Dvoice" style="top: 1180px">
+    <div class="core" style="padding: 26px 34px 24px">
+      <p style="display: flex; align-items: center; gap: 14px; font-size: 29px; font-weight: 650; margin-bottom: 8px">
+        <svg width="36" height="36" viewBox="0 0 256 256" fill="currentColor" class="red"><path d="M154.64,26.61a6,6,0,0,0-6.32.65L77.94,82H32A14,14,0,0,0,18,96v64a14,14,0,0,0,14,14H77.94l70.38,54.74A6,6,0,0,0,158,224V32A6,6,0,0,0,154.64,26.61ZM30,160V96a2,2,0,0,1,2-2H74v68H32A2,2,0,0,1,30,160Zm116,51.73L86,165.07V90.93l60-46.66Zm50.53-108.850a38,38,0,0,1,0,50.24,6,6,0,1,1-9-7.94,26,26,0,0,0,0-34.37,6,6,0,0,1,9-7.93ZM246,128a77.86,77.86,0,0,1-19.86,52,6,6,0,1,1-8.94-8,66,66,0,0,0,0-88,6,6,0,1,1,8.94-8A77.86,77.86,0,0,1,246,128Z"/></svg>
+        Opponent voice on
+      </p>
+      <div id="Dvrows"></div>
+    </div>
+  </div>
+</section>
+
+<!-- R1: game clip 1 (video/out/clips, names cropped and blurred; sound is muxed in by render.py) -->
+<section id="R1" class="scene clip">
+  <div class="head"><p class="lbl mono">SOUND ON</p><h2>Their comms,<br>in your demo</h2></div>
+  <div class="clipbox shell"><video id="Rv1" data-src="out/clips/clip1.mp4" muted playsinline preload="auto"></video></div>
+  <div class="rinfo"><span class="badge2"><svg width="34" height="34" viewBox="0 0 256 256" fill="currentColor"><path d="M154.64,26.61a6,6,0,0,0-6.32.65L77.94,82H32A14,14,0,0,0,18,96v64a14,14,0,0,0,14,14H77.94l70.38,54.74A6,6,0,0,0,158,224V32A6,6,0,0,0,154.64,26.61ZM30,160V96a2,2,0,0,1,2-2H74v68H32A2,2,0,0,1,30,160Zm116,51.73L86,165.07V90.93l60-46.66Zm50.53-108.850a38,38,0,0,1,0,50.24,6,6,0,1,1-9-7.94,26,26,0,0,0,0-34.37,6,6,0,0,1,9-7.93ZM246,128a77.86,77.86,0,0,1-19.86,52,6,6,0,1,1-8.94-8,66,66,0,0,0,0-88,6,6,0,1,1,8.94-8A77.86,77.86,0,0,1,246,128Z"/></svg>Opponent voice</span><span class="mono t3" style="font-size: 23px">unmuted demo · names blurred</span></div>
+</section>
+
+<!-- R2: game clip 2 (video/out/clips, names cropped and blurred; sound is muxed in by render.py) -->
+<section id="R2" class="scene clip">
+  <div class="head"><p class="lbl mono">ANOTHER ROUND</p><h2>Every call<br>they made</h2></div>
+  <div class="clipbox shell"><video id="Rv2" data-src="out/clips/clip2.mp4" muted playsinline preload="auto"></video></div>
+  <div class="rinfo"><span class="badge2"><svg width="34" height="34" viewBox="0 0 256 256" fill="currentColor"><path d="M154.64,26.61a6,6,0,0,0-6.32.65L77.94,82H32A14,14,0,0,0,18,96v64a14,14,0,0,0,14,14H77.94l70.38,54.74A6,6,0,0,0,158,224V32A6,6,0,0,0,154.64,26.61ZM30,160V96a2,2,0,0,1,2-2H74v68H32A2,2,0,0,1,30,160Zm116,51.73L86,165.07V90.93l60-46.66Zm50.53-108.850a38,38,0,0,1,0,50.24,6,6,0,1,1-9-7.94,26,26,0,0,0,0-34.37,6,6,0,0,1,9-7.93ZM246,128a77.86,77.86,0,0,1-19.86,52,6,6,0,1,1-8.94-8,66,66,0,0,0,0-88,6,6,0,1,1,8.94-8A77.86,77.86,0,0,1,246,128Z"/></svg>Opponent voice</span><span class="mono t3" style="font-size: 23px">unmuted demo · names blurred</span></div>
+</section>
+
+<!-- E: facts -->
+<section id="E" class="scene">
+  <div class="abs wide" style="left: 100px; top: 640px; font-size: 118px; line-height: 1; font-weight: 700; letter-spacing: -0.035em">
+    <p class="ln">Free.</p>
+    <p class="ln">Open source.</p>
+    <p class="ln">Runs <span class="red">100%</span></p>
+    <p class="ln red">locally.</p>
+  </div>
+  <p id="Esub" class="abs t2" style="left: 100px; top: 1180px; width: 820px; font-size: 42px; line-height: 1.4">No account. No telemetry.<br>Nothing leaves your PC.</p>
+</section>
+
+<!-- F: end card -->
+<section id="F" class="scene">
+  <div class="abs" style="left: 0; right: 0; top: 500px; display: flex; flex-direction: column; align-items: center; text-align: center">
+    <img id="Ficon" src="../site/public/icon.png" alt="" style="width: 232px; height: 232px; border-radius: 54px; box-shadow: 0 30px 70px -30px rgb(0 0 0 / 0.8)">
+    <p id="Fname" style="margin-top: 56px; font-size: 80px; font-weight: 700; font-stretch: 118%; letter-spacing: -0.02em; line-height: 1"><span class="t3" style="font-weight: 600">CS2</span> Voice Finder</p>
+    <p id="Ftag" class="t2" style="margin-top: 28px; font-size: 44px">Hear what the other team said.</p>
+    <div id="Fbtn" style="margin-top: 72px">
+      <span class="pill">Download for Windows<span class="bubble"><svg width="46" height="46" viewBox="0 0 256 256" fill="currentColor"><path d="M208,34H48A14,14,0,0,0,34,48V208a14,14,0,0,0,14,14H208a14,14,0,0,0,14-14V48A14,14,0,0,0,208,34ZM48,46H208a2,2,0,0,1,2,2V154H179.31a13.94,13.94,0,0,0-9.9,4.1L150.1,177.41a2,2,0,0,1-1.41.59H107.31a2,2,0,0,1-1.41-.58L86.590,158.1a13.94,13.94,0,0,0-9.9-4.1H46V48A2,2,0,0,1,48,46ZM208,210H48a2,2,0,0,1-2-2V166H76.69a2,2,0,0,1,1.41.58L97.41,185.9a13.94,13.94,0,0,0,9.9,4.1h41.38a13.940,13.94,0,0,0,9.9-4.1l19.31-19.31a2,2,0,0,1,1.41-.59H210v42A2,2,0,0,1,208,210ZM91.76,124.24a6,6,0,0,1,8.48-8.48L122,137.51V72a6,6,0,0,1,12,0v65.51l21.76-21.75a6,6,0,0,1,8.48,8.48l-32,32a6,6,0,0,1-8.48,0Z"/></svg></span></span>
+    </div>
+    <p id="Furl" class="mono t2" style="margin-top: 44px; font-size: 33px">voicefinder.mamonaprojects.de</p>
+    <p id="Fsmall" class="t3" style="margin-top: 18px; font-size: 29px">Free · Open source · Windows 10/11</p>
+  </div>
+</section>
+
+<script>
+const OLD_END = 18.5;  // the animated parts keep their original 18.5 s timing (renderBase)
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const p = (t, a, b) => clamp((t - a) / (b - a));
+const eo = (x) => 1 - Math.pow(1 - x, 4);                                         // ease-out
+const eio = (x) => (x < 0.5 ? 8 * x ** 4 : 1 - Math.pow(-2 * x + 2, 4) / 2);      // ease-in-out
+const mix = (a, b, k) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(" ")})`;
+const WHITE = [255, 255, 255], RED = [255, 69, 58], T2 = [168, 168, 173], T3 = [125, 125, 131], LINE2 = [56, 56, 58];
+
+// Reveal: fade + rise + unblur from start s over d seconds
+function reveal(el, t, s, d = 0.55, dy = 40, blur = 6) {
+  const k = eo(p(t, s, s + d));
+  el.style.opacity = k;
+  el.style.transform = `translateY(${(1 - k) * dy}px)`;
+  el.style.filter = blur && k < 1 ? `blur(${(1 - k) * blur}px)` : "none";
+  return k;
+}
+// Scene in/out
+function scene(el, t, a, b, inDur = 0.5, outDur = 0.4) {
+  if (t < a || t >= b) { el.style.opacity = 0; el.style.visibility = "hidden"; return false; }
+  const i = inDur ? eo(p(t, a, a + inDur)) : 1;
+  const o = outDur ? eio(p(t, b - outDur, b)) : 0;
+  el.style.visibility = "visible";
+  el.style.opacity = Math.min(i, 1 - o);
+  el.style.transform = `translateY(${(1 - i) * 50 - o * 46}px)`;
+  return true;
+}
+
+// ---------- build repeated parts
+const PLAYERS = ["vanta", "quill", "kestrel", "tamarind", "osprey", "juniper", "ember", "mosaic", "ruskin", "lumen"];
+const ME = 3, OPP = [0, 1, 6, 7, 8], LIT_AT = [7.0, 7.3, 7.6, 7.9, 8.2];
+const grid = $("#Cgrid");
+PLAYERS.forEach((n, s) => {
+  const c = document.createElement("div");
+  c.className = "cell";
+  c.innerHTML = `<i class="lit"></i><span class="sl mono t3">slot ${s}</span><span class="val mono">${2 ** s}</span><span class="nm ${s === ME ? "" : "t2"}">${s === ME ? "you" : n}</span>`;
+  grid.appendChild(c);
+});
+const cells = [...grid.children];
+
+const TALK = { vanta: [[12.75, 13.5]], quill: [[13.35, 14.3]], ember: [[12.95, 13.35], [13.9, 14.3]], mosaic: [[13.55, 14.15]], ruskin: [[13.1, 13.85]] };
+const NBARS = 30;
+const vrows = $("#Dvrows");
+Object.keys(TALK).forEach((n) => {
+  const r = document.createElement("div");
+  r.className = "vrow";
+  r.innerHTML = `<span class="vn">${n}</span><span class="bars">${"<i></i>".repeat(NBARS)}</span>`;
+  vrows.appendChild(r);
+});
+const vr = [...vrows.children].map((r, idx) => ({ name: r.firstChild, bars: [...r.querySelectorAll("i")], seed: idx * 1.37 + 0.4, win: Object.values(TALK)[idx] }));
+
+// ---------- animated parts, in their original timing (ot = seconds on the old 18.5 s timeline, -1 hides all)
+function renderBase(t) {
+  // A hook
+  if (scene($("#A"), t, 0, 2.6, 0, 0.35)) {
+    $$("#A .w").forEach((w, i) => reveal(w, t, 0.12 + i * 0.14, 0.55, 60, 10));
+    reveal($("#Asub"), t, 1.3, 0.5, 24, 0);
+  }
+
+  // B drop your demo
+  if (scene($("#B"), t, 2.6, 6.3)) {
+    const f = $("#Bfile");
+    const m = eio(p(t, 3.0, 3.85));
+    const x = 330 + (235 - 330) * m, y = 1600 + (1132 - 1600) * m;
+    const drop = eo(p(t, 3.95, 4.2));
+    f.style.opacity = Math.min(eo(p(t, 2.85, 3.1)), 1 - drop);
+    f.style.transform = `translate(${x}px, ${y}px) rotate(${6 * (1 - m)}deg) scale(${1 - 0.15 * drop})`;
+    $("#Bhov").style.opacity = Math.min(eo(p(t, 3.55, 3.8)), 1 - eo(p(t, 3.98, 4.2)));
+    $("#Bs1").style.opacity = 1 - eo(p(t, 3.5, 3.72));
+    $("#Bs2").style.opacity = Math.min(eo(p(t, 4.08, 4.3)), 1 - eo(p(t, 4.95, 5.1)));
+    $("#Bpb").style.width = `${eio(p(t, 4.15, 4.95)) * 100}%`;
+    $("#Bdz").style.borderColor = `rgb(255 255 255 / ${0.14 * (1 - eo(p(t, 4.95, 5.25)))})`;
+    const r = $("#Bs3");
+    r.style.opacity = t >= 5.0 ? 1 : 0;
+    [...r.children].forEach((c, i) => reveal(c, t, 5.05 + i * 0.12, 0.5, 26, 4));
+    const sw = eo(p(t, 5.3, 5.6));
+    $("#BchipA").style.opacity = 1 - sw;
+    $("#BchipB").style.opacity = sw;
+    $("#Bring").style.color = mix(T2, WHITE, sw);
+  }
+
+  // C slots
+  if (scene($("#C"), t, 6.3, 10.3)) {
+    let sum = 0, terms = [];
+    cells.forEach((c, s) => {
+      const oi = OPP.indexOf(s);
+      const k = oi < 0 ? 0 : eo(p(t, LIT_AT[oi], LIT_AT[oi] + 0.35));
+      c.querySelector(".lit").style.opacity = k;
+      c.style.transform = `translateY(${-6 * k}px)`;
+      c.querySelector(".sl").style.color = mix(T3, RED, k * 0.8);
+      const v = c.querySelector(".val");
+      v.style.color = mix(WHITE, RED, k);
+      v.style.fontWeight = k > 0.5 ? 600 : 400;
+      if (oi >= 0) {
+        sum += 2 ** s * eo(p(t, LIT_AT[oi], LIT_AT[oi] + 0.4));
+        if (t >= LIT_AT[oi]) terms.push(2 ** s);
+      }
+      if (s === ME) {
+        const pulse = Math.sin(Math.PI * p(t, 6.55, 7.05));
+        c.style.boxShadow = `inset 0 0 0 ${2 + 2 * pulse}px ${mix(T2, WHITE, pulse)}`;
+      }
+    });
+    $("#Csum").textContent = terms.length ? terms.join(" + ") + (t >= 8.55 ? " =" : "") : "";
+    $("#Cval").textContent = Math.round(sum);
+    reveal($("#Ccmd"), t, 8.9, 0.45, 18, 3);
+  }
+
+  // D console + voice
+  if (scene($("#D"), t, 10.3, 14.4)) {
+    const press = (el, a, b) => {
+      const on = t >= a && t < b;
+      el.style.background = on ? "#fff" : "rgb(255 255 255 / 0.04)";
+      el.style.color = on ? "#000" : mix(T2, T2, 0);
+      el.style.borderColor = on ? "#fff" : "rgb(255 255 255 / 0.14)";
+      el.style.transform = on ? "scale(0.92)" : "none";
+    };
+    press($("#kC"), 10.8, 11.1);
+    press($("#kV"), 10.88, 11.1);
+    press($("#kE"), 11.7, 11.92);
+    const txt = $("#Dtext");
+    const shown = t >= 10.95 && t < 11.85;
+    txt.style.display = shown ? "inline" : "none";
+    txt.style.background = `rgb(255 255 255 / ${0.26 * (1 - p(t, 11.0, 11.5))})`;
+    $("#Dcaret").style.opacity = Math.floor(t * 1.9) % 2 === 0 ? 1 : 0;
+    const sub = $("#Dsub"), on = t >= 11.72 && t < 11.94;
+    sub.style.background = on ? "linear-gradient(180deg,#fff 0%,#f1f1f3 52%,#dcdce0 100%)" : "rgb(255 255 255 / 0.04)";
+    sub.style.color = on ? "#000" : "#a8a8ad";
+    sub.style.transform = on ? "scale(0.95)" : "none";
+    $$("#D .out p").forEach((l, i) => reveal(l, t, 11.9 + i * 0.12, 0.45, 8, 3));
+    reveal($("#Dvoice"), t, 12.3, 0.45, 30, 0);
+    vr.forEach((r) => {
+      let env = 0;
+      r.win.forEach(([a, b]) => { env = Math.max(env, Math.min(eo(p(t, a, a + 0.12)), 1 - eo(p(t, b - 0.12, b)))); });
+      r.name.style.color = mix(T3, WHITE, env);
+      r.bars.forEach((bar, i) => {
+        const n = Math.abs(Math.sin(t * 13 + i * 0.85 + r.seed) * Math.sin(t * 7.7 + i * 1.9 + r.seed * 2.1));
+        const h = 6 + 40 * env * (0.25 + 0.75 * n);
+        bar.style.height = `${h}px`;
+        bar.style.background = env > 0.05 ? mix(LINE2, RED, Math.min(1, env * 1.2)) : "rgb(255 255 255 / 0.12)";
+      });
+    });
+  }
+
+  // E facts
+  if (scene($("#E"), t, 14.4, 16.4)) {
+    $$("#E .ln").forEach((l, i) => reveal(l, t, 14.5 + i * 0.18, 0.5, 50, 8));
+    reveal($("#Esub"), t, 15.25, 0.5, 20, 0);
+  }
+
+  // F end card
+  if (scene($("#F"), t, 16.4, OLD_END + 0.01, 0.3, 0.3)) {
+    const k = reveal($("#Ficon"), t, 16.45, 0.6, 30, 0);
+    $("#Ficon").style.transform += ` scale(${0.9 + 0.1 * k})`;
+    ["#Fname", "#Ftag", "#Fbtn", "#Furl", "#Fsmall"].forEach((s, i) => reveal($(s), t, 16.62 + i * 0.13, 0.5, 26, 4));
+  }
+}
+
+// ---------- game clips
+const CLIP_PRE = 0.3, CLIP_POST = 0.35;
+const vids = [$("#Rv1"), $("#Rv2")];
+const RENDER = location.search.includes("render");
+const snap = (x) => Math.round(x * 30) / 30;  // keep segment starts on the 30 fps frame grid
+let TL = null;
+
+function buildTimeline() {
+  const d = vids.map((v) => v.duration);
+  const len = d.map((x) => CLIP_PRE + x + CLIP_POST);
+  const r1 = 2.6;
+  const s0 = snap(r1 + len[0]);           // steps 1-3 (old 2.6 .. 14.4)
+  const r2 = snap(s0 + 11.8);
+  const e0 = snap(r2 + len[1]);           // facts (old 14.4 .. 16.4)
+  const f0 = e0 + 2.0;                    // end card (old 16.4 .. 18.5)
+  TL = { r: [r1, r2], len, d, s0, e0, f0, duration: f0 + 2.1,
+         clips: [0, 1].map((i) => ({ start: [r1, r2][i] + CLIP_PRE, dur: d[i] })) };
+  window.TIMELINE = TL;
+  window.DURATION = TL.duration;
+}
+
+async function seekTo(v, time) {
+  if (Math.abs(v.currentTime - time) < 1e-4 && v.readyState >= 2) return;
+  const presented = new Promise((res) => v.requestVideoFrameCallback(() => res()));
+  const seeked = new Promise((res) => v.addEventListener("seeked", res, { once: true }));
+  v.currentTime = time;
+  await seeked;
+  await Promise.race([presented, new Promise((res) => setTimeout(res, 150))]);
+}
+
+function clipScene(i, u) {
+  const el = $(`#R${i + 1}`), v = vids[i];
+  if (u === null) { scene(el, -1, 0, 1); if (!RENDER && !v.paused) v.pause(); return null; }
+  scene(el, u, 0, TL.len[i], 0.45, CLIP_POST);
+  reveal(el.querySelector(".lbl"), u, 0.05, 0.45, 20, 0);
+  reveal(el.querySelector("h2"), u, 0.12, 0.5, 30, 6);
+  const badge = el.querySelector(".badge2");
+  reveal(badge, u, 0.45, 0.4, 14, 0);
+  const pulse = u < 3.5 ? 0.5 + 0.5 * Math.sin(u * Math.PI * 2.4) : 0;
+  badge.style.background = `rgb(255 69 58 / ${0.13 + 0.14 * pulse})`;
+  const vt = clamp(u - CLIP_PRE, 0, TL.d[i] - 1 / 60);
+  if (RENDER) return seekTo(v, vt + 0.5 / 30);
+  if (Math.abs(v.currentTime - vt) > 0.3) v.currentTime = vt;
+  if (v.paused && u - CLIP_PRE < TL.d[i]) v.play().catch(() => {});
+  return null;
+}
+
+// ---------- render: new timeline = hook, clip 1, steps 1-3, clip 2, facts, end card
+function render(t) {
+  const T = TL;
+  const brand = $("#brand");
+  brand.style.opacity = Math.min(eo(p(t, 0.05, 0.5)), 1 - p(t, T.f0 - 0.3, T.f0 + 0.1));
+  let ot = -1;
+  if (t < 2.6) ot = t;
+  else if (t >= T.s0 && t < T.s0 + 11.8) ot = t - T.s0 + 2.6;
+  else if (t >= T.e0 && t < T.f0) ot = t - T.e0 + 14.4;
+  else if (t >= T.f0) ot = Math.min(t - T.f0 + 16.4, OLD_END);
+  renderBase(ot);
+  const jobs = [0, 1].map((i) => {
+    const u = t - T.r[i];
+    return clipScene(i, u >= 0 && u < T.len[i] ? u : null);
+  }).filter(Boolean);
+  return jobs.length ? Promise.all(jobs) : undefined;
+}
+
+window.render = render;
+(async () => {
+  // Load the clips as blobs: fully seekable without a range-capable server
+  await Promise.all(vids.map(async (v) => {
+    const blob = await (await fetch(v.dataset.src)).blob();
+    v.src = URL.createObjectURL(blob);
+    await new Promise((res) => v.addEventListener("loadeddata", res, { once: true }));
+  }));
+  await Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode().catch(() => {}))]);
+  buildTimeline();
+  window.ready = true;
+  if (!RENDER) {
+    const t0 = performance.now();
+    (function loop() { render(((performance.now() - t0) / 1000) % TL.duration); requestAnimationFrame(loop); })();
+  } else {
+    await render(0);
+  }
+})();
+</script>
+</body>
+</html>
